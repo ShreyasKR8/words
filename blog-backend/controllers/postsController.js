@@ -1,8 +1,3 @@
-export const getNewPost = async(req, res) => {
-    res.json({
-        message: "Post form opened",
-    });
-};
 
 export const createPost = async(req, res) => {
     res.json({
