@@ -1,5 +1,5 @@
 import { body, validationResult } from "express-validator";
-import { createUser, getUserByEmail } from "../db/userQueries.js";
+import { createUser, getUserByEmail, getUserByUsername } from "../db/userQueries.js";
 import bcrypt from "bcryptjs";
 import passport from 'passport';
 
@@ -7,16 +7,20 @@ const alphaErr = "must only contain letters.";
 const lengthErr = "must be between 1 and 50 characters.";
 
 const validateUser = [
-    body("firstname").trim()
-        .notEmpty().withMessage("First name is required")
+    body("name").trim()
+        .notEmpty().withMessage("Name is required")
         .bail()
-        .isAlpha().withMessage(`First name ${alphaErr}`)
-        .isLength({ min: 1, max: 50 }).withMessage(`First name ${lengthErr}`),
-    body("lastname").trim()
-        .notEmpty().withMessage("Last name is required")
-        .bail()
-        .isAlpha().withMessage(`Last name ${alphaErr}`)
-        .isLength({ min: 1, max: 50 }).withMessage(`Last name ${lengthErr}`),
+        .isAlpha().withMessage(`Name ${alphaErr}`)
+        .isLength({ min: 1, max: 50 }).withMessage(`Name ${lengthErr}`),
+    body('username')
+        .trim()
+        .notEmpty()
+        .withMessage('Username is required')
+        .isLength({ min: 3, max: 20 })
+        .withMessage('Username must be between 3 and 20 characters')
+        .matches(/^[a-zA-Z0-9_]+$/)
+        .withMessage('Username can only contain letters, numbers, and underscores')
+        .toLowerCase(),
     body("email").trim()
         .notEmpty().withMessage('Email is required')
         .bail()
@@ -52,8 +56,38 @@ export const registerGet = async (req, res) => {
 
 export const registerPost = [
     validateUser,
-    passwordConfirmationValidator, 
-    () => {}
+    // passwordConfirmationValidator, 
+    async (req, res) => {
+        const errors = validationResult(req);
+        if (!errors.isEmpty()) {
+            return res.status(400).json({ errors: errors.array() });
+        }
+
+        const { name, username, email, password } = req.body;
+
+        const userByUserName = await getUserByUsername(username);
+        const userByEmail = await getUserByEmail(email);
+
+        if (userByEmail || userByUserName) {
+            return res.status(409).json({
+                message: "This email or username is already registered",
+            });
+        }
+
+        const passwordHash = await bcrypt.hash(password, 10);
+
+        const newUser = await createUser({
+            name,
+            userName: username,
+            email,
+            passwordHash,
+        });
+
+        return res.status(201).json({
+            message: "User created",
+            newUser,
+        });
+    }
 ];
 
 export const loginGet = (req, res) => {

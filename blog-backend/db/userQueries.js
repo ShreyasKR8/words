@@ -7,10 +7,16 @@ export const getUserById = async (id) => {
 }
 
 export const getUserByEmail = async (email) => {
-    return prisma.user.findUnique({
+    return prisma.user.findFirst({
         where: { email },
     });
 };
+
+export const getUserByUsername = async (username) => {
+    return prisma.user.findFirst({
+        where: { userName: username },
+    });
+}
 
 export const createUser = async (userData) => {
     return prisma.user.create({
