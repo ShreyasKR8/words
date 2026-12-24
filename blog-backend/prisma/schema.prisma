@@ -22,7 +22,7 @@ model User {
     posts Post[]
     comments Comment[]
 
-    @@map("user")
+    @@map("users")
 }
 
 model Post {
@@ -38,7 +38,7 @@ model Post {
     comments Comment[]
 
     @@index([authorId])
-    @@map("post")
+    @@map("posts")
 }
 
 model Comment {
@@ -54,5 +54,5 @@ model Comment {
     createdAt DateTime @default(now()) @map("created_at")
 
     @@index([postId])
-    @@map("comment")
+    @@map("comments")
 }
