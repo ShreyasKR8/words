@@ -1,7 +1,7 @@
-export const ensureAuth = (req, res, next) => {
-  if (req.isAuthenticated()) {
-    return next();
-  }
+import passport from "passport";
 
-  res.redirect("/auth/login");
-};
+export const isAuthenticated = passport.authenticate(
+    'jwt', 
+    { session: false }
+    //returns 401 Unauthorized if the token is missing, invalid or expired
+);

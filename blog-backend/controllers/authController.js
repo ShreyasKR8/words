@@ -1,7 +1,7 @@
 import { body, validationResult } from "express-validator";
 import { createUser, getUserByEmail, getUserByUsername } from "../db/userQueries.js";
 import bcrypt from "bcryptjs";
-import passport from 'passport';
+import jwt from 'jsonwebtoken';
 
 const alphaErr = "must only contain letters.";
 const lengthErr = "must be between 1 and 50 characters.";
@@ -94,14 +94,15 @@ export const loginGet = (req, res) => {
 
 };
 
-export const loginPost = (req, res, next) => {
+export const loginPost = (req, res) => {
+    const token = jwt.sign(
+        { sub: String(req.user.id) },
+        process.env.JWT_SECRET,
+        { expiresIn: '1h' }
+    );
 
-    passport.authenticate("jwt", { session: false }, (error, user, info, status) => {
-        if (error) {
-            return next(error);
-        }
-    });
-}
+    return res.status(200).json({ token });
+};
 
 export const logoutGet = (req, res, next) => {
     req.logout((err) => {

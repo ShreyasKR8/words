@@ -26,7 +26,8 @@ const localStrategy =
                     message: "Incorrect email or password",
                 });
             }
-
+            
+            console.log('Login Successful:', email);
             return done(null, user);
         }
         catch (err) {
