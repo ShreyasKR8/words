@@ -47,13 +47,6 @@ const passwordConfirmationValidator = body('confirmpassword')
         return true;
     });
 
-export const registerGet = async (req, res) => {
-    res.render('auth/register-form', {
-        errors: [],
-        formData: {},
-    });
-}
-
 export const registerPost = [
     validateUser,
     // passwordConfirmationValidator, 
@@ -90,10 +83,6 @@ export const registerPost = [
     }
 ];
 
-export const loginGet = (req, res) => {
-
-};
-
 export const loginPost = (req, res) => {
     const token = jwt.sign(
         { sub: String(req.user.id) },
@@ -104,12 +93,6 @@ export const loginPost = (req, res) => {
     return res.status(200).json({ token });
 };
 
-export const logoutGet = (req, res, next) => {
-    req.logout((err) => {
-        if (err) {
-            return next(err);
-        }
+// export const logoutGet = (req, res, next) => {
 
-        res.redirect("/");
-    });
-};
+// };
