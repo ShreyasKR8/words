@@ -43,7 +43,7 @@ const jwtStrategy =
     new JwtStrategy(opts,
         async (payload, done) => {
             try {
-                const user = getUserById(payload.sub);
+                const user = await getUserById(Number(payload.sub));
 
                 return done(null, user || false);
             } catch (err) {
