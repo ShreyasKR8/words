@@ -1,15 +1,19 @@
 import { Router } from "express";
-import { createPost, getPosts, getPost, deletePost, updatePost } from "../controllers/postsController.js";
+import {
+    createPost, getAllPosts, getPost, deletePost, updatePost,
+    validatePost
+} from "../controllers/postsController.js";
+import { isAuthenticated } from "../middleware/authMiddleware.js"; 
 
 const postsRouter = Router();
 
-postsRouter.get('/', getPosts);
-postsRouter.post('/', createPost);
+postsRouter.get('/', getAllPosts);
+postsRouter.post('/', isAuthenticated, validatePost, createPost);
 
 postsRouter.get('/:id', getPost);
 
-postsRouter.patch('/:id', updatePost)
+postsRouter.patch('/:id', isAuthenticated, updatePost)
 
-postsRouter.delete('/:id', deletePost);
+postsRouter.delete('/:id', isAuthenticated, deletePost);
 
 export default postsRouter;
