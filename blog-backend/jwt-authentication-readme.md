@@ -311,6 +311,13 @@ For your React frontend, let the API return 401 when authentication fails. React
 You can manually simulate the client with curl. Assuming the routes are mounted as shown and the user already exists:
 
 ```bash
+# 0. If not registered
+curl -X POST http://localhost:3000/auth/register \
+    -d "name=optional" \  
+    -d "username=yourUsername" \
+    -d "email=example@gmail.com" \
+    -d "password=yourpw"
+
 # 1. Login and copy the token from the JSON response.
 curl -i -X POST http://localhost:3000/auth/login \
     -H 'Content-Type: application/json' \
