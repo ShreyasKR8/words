@@ -21,3 +21,23 @@ export const fetchAllPosts = async () => {
         include: { comments: true },
     });
 };
+
+export const updatePostById = async (id, authorId, postChanges) => {
+    return prisma.post.updateMany({ //many for easier error handling
+        where: {
+            id, authorId,
+        },
+        data: postChanges,
+    });
+};
+
+export const deletePostbyId = async (id, authorId) => {
+    const result = await prisma.post.deleteMany({ //many for easier error handling
+        where: {
+            id,
+            authorId,
+        },
+    });
+
+    return result;
+};
